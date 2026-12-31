@@ -1,0 +1,35 @@
+name: Target verification
+description: Report whether an authorized target accepted a minted token
+labels: [verification]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Authorized target
+      description: Use a public demo or an application you are permitted to test.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - token accepted
+        - token rejected
+        - solver returned an error
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Python version, OS, proxy country, solver version
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Include action, expected score threshold and backend response. Do not include a live token or secrets.
+    validations:
+      required: true

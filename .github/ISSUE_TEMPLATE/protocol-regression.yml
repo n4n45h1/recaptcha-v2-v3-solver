@@ -1,0 +1,36 @@
+name: Protocol regression
+description: Report a change in a reCAPTCHA endpoint or payload
+labels: [bug, protocol]
+body:
+  - type: dropdown
+    id: mode
+    attributes:
+      label: reCAPTCHA mode
+      options:
+        - v2 normal
+        - v2 invisible
+        - v2 compact
+        - v2 Enterprise
+        - v3
+        - v3 Enterprise
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target class
+      description: Public demo URL, owned app, or endpoint family. Do not post private credentials.
+      placeholder: https://recaptcha-demo.appspot.com/...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted diagnostics
+      description: Include stderr and HTTP status only. Remove tokens, cookies, credentials and secrets.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or release tested
+    validations:
+      required: true

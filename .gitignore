@@ -1,9 +1,25 @@
+# rust / compiled binaries
+/window-vm/target/
+/target/
+/window-vm.exe
+# python
 __pycache__/
 *.pyc
-.venv/
-venv/
+# runtime dumps (token/log/mp3) — tuyệt đối KHÔNG commit material capture (rule 2)
+/dumps/
 *.mp3
-*.wav
-*.flac
-token.txt
-last_fail.*
+userverify.txt
+reload_*.txt
+!/window-vm/src/reload_template.txt
+token_*.txt
+tokens.log
+window.json
+# env / secrets
+.env
+*.key
+# OS
+Thumbs.db
+Desktop.ini
+
+# whisper bundles are >100MB (GitHub file limit) — keep local copies out of the repo
+models/faster-whisper-*/
