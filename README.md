@@ -1,6 +1,6 @@
 # reCAPTCHA Request Solver
 
-Mint reCAPTCHA v2/v3 tokens over raw HTTPS — **no Chrome, Selenium, WebDriver, or hosted CAPTCHA account required**.
+Solve reCAPTCHA v2/v3 tokens over raw HTTPS — **no Chrome, Selenium, WebDriver, or hosted CAPTCHA account required**.
 
 The production engine is a Python request-chain solver using `curl_cffi`. A separate Rust/Boa VM engine is included as an experimental research path, not as the API runtime.
 
