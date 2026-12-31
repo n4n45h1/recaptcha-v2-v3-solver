@@ -74,7 +74,6 @@ impl Realm {
     }
 }
 
-// ── lenient base64 (node Buffer.from semantics; §12.2) ────────────────────────────────
 
 fn b64_sextet(c: u8) -> Option<u32> {
     match c {
@@ -148,7 +147,6 @@ fn latin1_from_bytes(bytes: &[u8]) -> String {
     bytes.iter().map(|&b| b as char).collect()
 }
 
-// ── the realm boot (§12.2) ────────────────────────────────────────────────────────────
 
 /// Evaluate a script and discard the value; errors carry the script name for diagnostics.
 pub fn eval_script(ctx: &mut Context, name: &str, src: &str) -> JsResult<()> {

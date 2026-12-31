@@ -24,7 +24,6 @@
 const crypto = require('crypto');
 const { probeMarks } = require('./timing.js');
 
-// ── the catalog (recaptcha-main/README.md:444-779 counted 51; :872-1230 counted 23) ────
 const SIGNAL_IDS = [4, 5, 16, 17, 18, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
   41, 42, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64,
   65, 67, 68, 69, 70, 71, 72, 73, 77, 78];
@@ -35,7 +34,6 @@ const VM_KEYS = [417, 727, 150, 545, 370, 779, 659, 959, 895, 1092, 41, 43, 549,
 const SCHEDULER = [42, 45, 53, 30, 28, 54, 29, 31, 32, 33, 34, 35, 37, 36, 38, 39, 43, 40, 41,
   46, 48, 57, 58, 60, 61, 62, 63, 64, 66, 68, 69, 71, 72, 79, 55];
 
-// ── hashFingerprint.js:8-19 / hashOC.js:8-14 — the cross-validated hashString port ─────
 function toSigned32(n) {
   n = n >>> 0;
   if (n >= 0x80000000) n -= 0x100000000;
@@ -93,7 +91,6 @@ class ProbeSurface {
     return Math.max(1, Math.round(m.duration));
   }
 
-  // ── the 51 Signals (+ fillers) — returns the 79-slot wire-shaped array ───────────────
   signalsArray() {
     const arr = new Array(79).fill(null);
     const store = this.store.signals || {};
@@ -188,7 +185,6 @@ class ProbeSurface {
     }
   }
 
-  // ── the 23 VM keys — [null, collectorElapsed, encryptElapsed, value] (README.md:793-807) ──
   vmSignals() {
     const store = this.store.vm_keys || {};
     const out = [];
@@ -241,7 +237,6 @@ class ProbeSurface {
     }
   }
 
-  // ── serialization ─────────────────────────────────────────────────────────────────────
   fingerprintSerialization() {
     return JSON.stringify(this.signalsArray());
   }
@@ -252,7 +247,6 @@ class ProbeSurface {
     return JSON.stringify([[vm]]);
   }
 
-  // ── the emit-time consistency gate (§11.3 end — rule 7 discipline) ───────────────────
   consistencyCheck(built) {
     const p = this.profile;
     const errs = [];

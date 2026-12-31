@@ -69,12 +69,9 @@ from pathlib import Path
 
 DEFAULT_MODEL = "tiny.en"
 
-# ── Face B: transcriber indirection — --selftest stubs this WITHOUT loading the model ──
 _transcriber = None  # bound to transcribe_mp3 below, after its definition
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # whisper singleton (audio_solve.py:47-60, verbatim logic) — shared by BOTH faces
-# ══════════════════════════════════════════════════════════════════════════════════════
 _WHISPER = None
 
 
@@ -104,7 +101,6 @@ def get_whisper(model_size="tiny.en"):
     return _WHISPER
 
 
-# ── cleaning (audio_solve.py:80-96, verbatim) ─────────────────────────────────────────
 PREAMBLE_PHRASES = [
     "please listen carefully to the following words",
     "please listen carefully to the following",
@@ -166,11 +162,8 @@ def transcribe_mp3(mp3_path, model_size="tiny.en"):
 _transcriber = transcribe_mp3
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # Face A — the full audio chain over curl_cffi (DESIGN §7)
-# ══════════════════════════════════════════════════════════════════════════════════════
 
-# ── pinned constants (§9.2, all documented breakage points) ───────────────────────────
 VER = "xg_pWYS8-HRESiV6Rdg4aY_R"                    # e2e.py:14 — version rotation breaks it
 X_BROWSER_VALIDATION = "rvacWodMMC8CsnYVvG35HCYGtZY="   # api.py:29 / e2e.py:99 — no derivation code exists
 CH = "2801408"                                       # api2.py:45 / e2e.py:481 — static literal
@@ -190,7 +183,6 @@ UA_FULL = os.environ.get(
 CHAIN_IMP = "chrome120"     # e2e.py:42,101,484 — the proven pair with the chain constants
 IMAGE_TYPES = ("imageselect", "tileselect", "dynamic", "multicaptcha")
 
-# ── the captured reload body, REDACTED (§9.4 / rule 2) ────────────────────────────────
 # The api.py:39 literal with: f2 (stale 03AF… anchor validation token, 1892 chars) → '0'*1892;
 # f14 (link4m sitekey, 40 chars) → the PUBLIC demo key (same length); f21 (prior-captcha
 # token 0aALJP…, 116 chars) → 'A'*116. f1/f5/f6/f16/f20/f25 ship as captured. 8336 chars,
@@ -320,7 +312,6 @@ def normalize_proxy(raw):
     return f"http://{raw}"
 
 
-# ── rresp / uvresp parsing (e2e.py:105-152 / :487-508 ports) ──────────────────────────
 def _strip_parens(text):
     t = text.strip()
     if t.startswith(")]}'"):
@@ -348,7 +339,6 @@ def parse_rresp(text):
     chal_type = j[5] if len(j) > 5 else None
     token_expiration = j[3] if len(j) > 3 and isinstance(j[3], int) else None
     bft = j[15] if len(j) > 15 and isinstance(j[15], str) else None
-    # ── image targets (e2e.py:117-141 shape): pmeta anywhere in j, else the legacy layout ──
     mids = []
     label_from_pmeta = None
     pmeta = None
@@ -532,7 +522,6 @@ def _scrape_countdown(body):
     return None
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # the image cascade (§9.7) — copied from recaptcha/e2e.py (rule 1: no runtime import of
 # recaptcha/), lazy-imported so an audio-only machine never pays for the vision deps.
 # Faithful port of predict_yolo_trained (:316-374), predict_yolo (:197-246), predict_clip
@@ -545,7 +534,6 @@ def _scrape_countdown(body):
 #      is skipped. e2e referenced recaptcha/models/... which this folder must not read.
 # Same 3×3 crop discipline as the proven path (e2e.py range(3) sites :226-229/:344-347/
 # :430-433); a 4×4 payload is mis-cropped — known upstream limitation, stated in the README.
-# ══════════════════════════════════════════════════════════════════════════════════════
 MID_LABEL = {"/m/015qff": "traffic light", "/m/04_sv": "motorcycle", "/m/01bjv": "bus", "/m/0199g": "bicycle", "/m/01lynh": "fire hydrant", "/m/014xcs": "car", "/m/02kx1l": "bridge", "/m/0k4j": "chimney", "/m/02sgy": "palm tree", "/m/04h7h": "stairs", "/m/09g5v": "crosswalk", "/m/0k2k": "boat", "/m/015258": "car", "/m/01pns0": "fire hydrant"}  # e2e.py:25
 COCO_YOLO = {"bicycle", "car", "motorcycle", "bus", "truck", "traffic light", "fire hydrant", "boat", "stop sign", "parking meter", "bench"}  # e2e.py:184
 
@@ -949,7 +937,6 @@ class AudioChain:
             except Exception:
                 return ["<jar unreadable>"]
 
-    # ── §8.1 cookie warm-up: first act of every run ───────────────────────────────────
     def warmup(self):
         _log("[warmup] GET https://www.google.com/ to seed cookies (audio_solve.py:545-566: "
              "skipping this triggers the 'automated queries' audio block nearly 100% of the time)")
@@ -963,7 +950,6 @@ class AudioChain:
             _log(f"[warmup] failed (continuing): {exc}")
         pace(1.0, 2.0)   # jittered settle (§8.1)
 
-    # ── §8.2 _fresh_session.json seed (optional, read-only, never copied) ─────────────
     def load_seed(self):
         if self.fresh_session:
             p = Path(self.fresh_session)
@@ -1026,7 +1012,6 @@ class AudioChain:
             except Exception as exc:
                 _log(f"[seed] fresh body unusable: {exc}")
 
-    # ── §9.3 anchor ───────────────────────────────────────────────────────────────────
     def do_anchor(self):
         """Returns (anchor_token, k18, k31) — the keys are the §9.3 best-effort ainput
         extraction for the window mode; (None, None) keys degrade to encrypted:false."""
@@ -1043,7 +1028,6 @@ class AudioChain:
              f"anchor_keys={'yes' if (k18 is not None or k31 is not None) else 'no (§18.10: unverified shape)'}")
         return tok, k18, k31
 
-    # ── §13.2/§13.3 the window emit — once per run, after the first anchor ────────────
     def emit_window(self, anchor_keys):
         """Resolve the runner (§13.2), invoke it OFFLINE (§13.1 contract), and map ok:true
         onto the wire slots (§13.3). Any absence/failure/non-JSON → None → the chain runs
@@ -1172,7 +1156,6 @@ class AudioChain:
              f"{'present (no wire slot, §18.7)' if out.get('bgdata') else 'absent'}")
         return used
 
-    # ── §9.4 reload — protobuf body rebuilt from the captured constants ───────────────
     def do_reload(self, anchor_token, bft=None):
         body = rebuild_reload_body(anchor_token, self.sitekey, mode="a", prior_token=self.prior_token,
                                    fingerprint_hash=self.window_f5, fingerprint_encrypted=self.window_f16,
@@ -1197,7 +1180,6 @@ class AudioChain:
              f"referer_bft={'yes' if bft else 'no(round-1 proven bft-less variant)'}")
         return r
 
-    # ── §9.6 payload (the single payload endpoint serves both challenge media) ────────
     def do_payload(self, p):
         headers = {
             "accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",  # e2e.py:155
@@ -1209,7 +1191,6 @@ class AudioChain:
         _log(f"[payload] -> {r.status_code} ct={r.headers.get('content-type')} len={len(r.content)}")
         return r
 
-    # ── §9.6 step 3 — userverify ───────────────────────────────────────────────────────────────
     def do_userverify(self, parsed, answer):
         """`answer` is the cleaned transcript (audio) or the selected tile indices (image —
         the encoder emits the JSON-array shape, bug 2 not replicated, §9.6 step 3)."""
@@ -1244,7 +1225,6 @@ class AudioChain:
              f"ch/oc={'window' if (self.window_ch or self.window_oc) else 'pinned constants'}")
         return r
 
-    # ── §15.2 check-captcha (link4m mode, Face A) ────────────────────────────────────────
     def post_check_captcha(self, token, alias, code):
         """Port of e2e.py:710-729 — POST /links/check-captcha on the chain's own curl_cffi
         session (Face A never uses the bridge, §4; the design's §15.2 'bridge POST'
@@ -1297,7 +1277,6 @@ class AudioChain:
                 rc_step({"step": "check_captcha", "error": str(exc)})
         return verdict
 
-    # ── §8.4 doscaptcha wait-and-retry ────────────────────────────────────────────────
     def doscaptcha_wait(self, body, token_expiration=None):
         """wait = max(30, countdown) + uniform(0,5) (§8.4, at least 30 s, respecting the
         countdown). A dos-blocked body usually carries NO scrapeable countdown; the rresp
@@ -1316,7 +1295,6 @@ class AudioChain:
              f"(countdown={countdown} via {source})")
         time.sleep(wait)
 
-    # ── the round loop (§9.8) ─────────────────────────────────────────────────────────
     def run(self):
         """Returns (token_or_None, error_tag_or_None). Emits RC_STEP events; the token is
         printed by run_chain (the ONLY stdout write in Face A)."""
@@ -1410,7 +1388,6 @@ class AudioChain:
                  f"jar={self._jar_names() or 'EMPTY'}")
             prev_bft = parsed.get("bft") or prev_bft
 
-            # ── route on chal_type (§9.5) ──────────────────────────────────────────────
             if chal == "doscaptcha":
                 # §8.4: reload reports ok (genuine rresp envelope came back — L2 transport
                 # criterion); the block is expressed by challenge:none + error:doscaptcha.
@@ -1454,7 +1431,6 @@ class AudioChain:
                 pace(1.0, 2.5)
                 continue
 
-            # ── audio: payload MP3 (§9.6 step 1) ─────────────────────────────────────
             try:
                 pr = self.do_payload(parsed["p"])
             except Exception as exc:
@@ -1505,7 +1481,6 @@ class AudioChain:
             self.challenge_acquired_at = time.time()
             attempts += 1
 
-            # ── whisper transcription (§9.6 step 2, in-process — Face A shares Face B's engine) ──
             tmp = None
             try:
                 fd, tmp = tempfile.mkstemp(suffix=".mp3")
@@ -1533,7 +1508,6 @@ class AudioChain:
             rc_step({"step": "transcribe", "ok": True})
             _log(f"[transcribe] answer={transcript!r}")
 
-            # ── userverify (§9.6 step 3) ─────────────────────────────────────────────────────
             pace(1.0, 2.5)   # pre-userverify (audio_solve.py:308's 2.5 s)
             try:
                 uv = self.do_userverify(parsed, transcript)
@@ -1559,7 +1533,6 @@ class AudioChain:
             return token, None
         return None, err or self.last_tag or "no_audio_challenge"
 
-    # ── the image branch (§9.7) ───────────────────────────────────────────────────────
     def _image_branch(self, parsed, body, iters, dos_waits, non_attempts):
         """payload JPEG → YOLO/CLIP cascade → userverify. `body` may carry the bytes already
         fetched (the image-despite-audio-rresp case). Returns (token, action, dos_waits,
@@ -1670,11 +1643,9 @@ class AudioChain:
         return None, "loop", dos_waits, non_attempts
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # Shim modes (§13) — what the Rust engine (window-vm, §9.2 shim.rs) calls over subprocess.
 # Contract: ONE line on stdout, all logs on stderr; exit 0 = usable result (even an empty
 # transcript / deps-missing classify), exit 2 = crash. The shims never touch the network.
-# ══════════════════════════════════════════════════════════════════════════════════════
 
 def _decode_b64_arg(b64):
     """--audio-b64/--img-b64 payload: the argv value, or '-' to read stdin (the engine
@@ -2035,11 +2006,8 @@ def run_chain(args):
     return 1
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # Face B — the audio API (kept from the current implementation, unchanged contract, §7)
-# ══════════════════════════════════════════════════════════════════════════════════════
 
-# ── the one endpoint's core ───────────────────────────────────────────────────────────
 def handle_transcribe(data):
     """dict in → dict out. All failures are 200 {"error": …} per the contract."""
     audio_b64 = data.get("audio_b64")
@@ -2107,19 +2075,16 @@ def serve(port, model):
     httpd.serve_forever()
 
 
-# ══════════════════════════════════════════════════════════════════════════════════════
 # --selftest — NO external network, model NOT loaded/downloaded, NO child processes.
 # Face B checks (loopback /transcribe contract) + Face A offline checks (the reload body
 # round-trip and field walk, the structural splice, derive_co, the rresp/uvresp parsers,
 # the response encoder, the doscaptcha detector, varint round-trips).
-# ══════════════════════════════════════════════════════════════════════════════════════
 def selftest():
     results = []
 
     def check(name, ok, extra=""):
         results.append((name, bool(ok), str(extra)[:140]))
 
-    # ── Face B: cleaning pipeline (verbatim audio_solve.py:80-96 behavior) ────────────
     check("clean: full preamble removed",
           clean_transcript("Please listen carefully to the following words. 5, 9, 7, 3.") == "5 9 7 3",
           repr(clean_transcript("Please listen carefully to the following words. 5, 9, 7, 3.")))
@@ -2132,7 +2097,6 @@ def selftest():
     check("clean: whitespace collapsed", clean_transcript("  1    2 \n 3  ") == "1 2 3")
     check("clean: 8 preamble phrases present", len(PREAMBLE_PHRASES) == 8)
 
-    # ── Face A: the reload body round-trip and field walk (§9.4) ──────────────────────
     check("template: round-trip == 8336 bytes", len(_reloaded) == 8336, f"len={len(_reloaded)}")
     try:
         fields = _walk_fields(_reloaded)
@@ -2156,7 +2120,6 @@ def selftest():
     except Exception as exc:
         check("template: field walk", False, str(exc))
 
-    # ── Face A: structural splice (§9.4 per-solve surgery) ────────────────────────────
     try:
         tok = "03AFcWeA" + "Z" * 100
         key = "6L" + "x" * 38   # inert 40-char v2-shaped fixture key (rule 2: no real key material)
@@ -2177,7 +2140,6 @@ def selftest():
     except Exception as exc:
         check("splice: rebuild", False, str(exc))
 
-    # ── Face A: derive_co (§9.3 — pads REPLACED by dots) ──────────────────────────────
     # expected = the EXACT capture at recaptcha/e2e.py:40 (decodes to https://www.google.com:443)
     check("co: demo origin reproduces the captured constant",
           derive_co("https://www.google.com/recaptcha/api2/demo") == "aHR0cHM6Ly93d3cuZ29vZ2xlLmNvbTo0NDM.",
@@ -2187,14 +2149,12 @@ def selftest():
           derive_co("https://foo.com/page").endswith(".."),
           derive_co("https://foo.com/page"))
 
-    # ── Face A: varint round-trips ────────────────────────────────────────────────────
     ok = True
     for n in (0, 1, 127, 128, 1892, 5644, 202, 2 ** 31):
         v, ni = _read_varint(_varint(n) + b"\x00", 0)
         ok = ok and v == n and ni == len(_varint(n))
     check("varint: encode/decode round-trips", ok)
 
-    # ── Face A v3: minimal score reload protobuf and page detection ─────────────────
     v3_body = encode_score_reload_body("v123", "c123", "6L" + "x" * 38, "login")
     v3_fields = dict(_walk_fields(v3_body))
     check("v3: protobuf fields v/c/reason/action/k",
@@ -2210,7 +2170,6 @@ def selftest():
                        "action": "demo_action", "enterprise": True},
           str(detected))
 
-    # ── Face A: rresp parser (§9.5) ───────────────────────────────────────────────────
     audio_rresp = (")]}'\n" + json.dumps([
         "rresp", "0cAFcWeA" + "c" * 40, None, 120, None, "audio", None, None, None,
         "06AFcWeA" + "p" * 90, None, None, None, None, None, "0dAFcWeA" + "b" * 40,
@@ -2230,7 +2189,6 @@ def selftest():
           pr2.get("chal_type") == "doscaptcha" and pr2.get("p", "").startswith("06AF"), pr2.get("chal_type"))
     check("rresp: garbage → error, no raise", bool(parse_rresp("not json at all").get("error")))
 
-    # ── Face A: uvresp parser (§9.6 step 3, e2e.py:506 threshold) ────────────────────────────
     good_uv = (")]}'\n" + json.dumps(["uvresp", "03AFcWeA" + "g" * 600, None, None, 0]))
     puv = parse_uvresp(good_uv)
     check("uvresp: >300-char token accepted, no dyn",
@@ -2241,7 +2199,6 @@ def selftest():
     short_uv = (")]}'\n" + json.dumps(["uvresp", "03AFcWeA" + "s" * 150, None, None, 0]))
     check("uvresp: ≤300-char token NOT accepted", not (parse_uvresp(short_uv).get("token") and len(parse_uvresp(short_uv)["token"]) > 300))
 
-    # ── Face A: the response encoder (§9.6 step 3 — bug 2 dies here) ─────────────────────────
     b64_audio = encode_userverify_response("5 9 7 3")
     inner = json.loads(base64.b64decode(b64_audio))
     check("uvresp-encoder: audio string shape", inner == {"response": "5 9 7 3"}, str(inner))
@@ -2249,7 +2206,6 @@ def selftest():
     inner2 = json.loads(base64.b64decode(b64_img))
     check("uvresp-encoder: image JSON-array shape (NOT comma-joined)", inner2 == {"response": [3, 1, 4], "s": "4cd7", "e": "bXVs"}, str(inner2))
 
-    # ── Face A: doscaptcha detector on bytes (audio_solve.py:226-231, §8.4) ───────────
     check("dosdetect: header marker", looks_like_doscaptcha(b'<html id="rc-doscaptcha-header">'))
     check("dosdetect: message marker", looks_like_doscaptcha(b"Your computer or network may be sending automated queries"))
     check("dosdetect: clean body", not looks_like_doscaptcha(b"<html>normal audio challenge</html>"))
@@ -2257,7 +2213,6 @@ def selftest():
           _scrape_countdown(b'<div data-countdown="45">retry</div>') == 45,
           str(_scrape_countdown(b'<div data-countdown="45">retry</div>')))
 
-    # ── Face A: ch (ocHash) derivation — hashOC.js:8-14 port ─────────────────────────
     # Full-sample cross-validation ran live this session: node hashOC.js and this port both
     # print 574824847 on the file's published 1645-char sample (not embedded here — keep the
     # folder lean); the known-answer vectors pin the same algorithm deterministically.
@@ -2269,7 +2224,6 @@ def selftest():
     check("ch-hash: wraparound goes negative (README sample ch:-4007845 shape)",
           to_signed32(0xFFFFFFFF) == -1 and to_signed32(0x80000000) == -2147483648)
 
-    # ── Face A: anchor-key extraction (§9.3 — best-effort, UNVERIFIED live shape §18.10) ─
     ainput_fixture = ('<script>var a = ["ainput",["bgdata","","x","y","z"],null,["conf"],'
                       + ",".join(str(i) for i in range(4, 18))
                       + ',1777669303203'          # index 18 — the fingerprint encryption key
@@ -2283,7 +2237,6 @@ def selftest():
           extract_anchor_keys("<html>no config</html>") == (None, None) and
           extract_anchor_keys('["ainput", broken') == (None, None))
 
-    # ── Face A: the window f5/f16 pair upgrade (§13.3 — BOTH or NEITHER) ──────────────
     try:
         tok = "03AFcWeA" + "Z" * 100
         key = "6L" + "x" * 38   # inert 40-char v2-shaped fixture key (rule 2: no real key material)
@@ -2308,14 +2261,12 @@ def selftest():
     except Exception as exc:
         check("window-splice: rebuild", False, str(exc))
 
-    # ── Face A: t/ct in MILLISECONDS (§9.6 step 3 — the rejected seconds POST) ────────
     check("t/ct: seconds-scale elapsed → milliseconds string",
           clamp_tct_ms(6) == "6000", clamp_tct_ms(6))
     check("t/ct: clamped into the 4000-15000 §8.3 pacing window",
           clamp_tct_ms(0.2) == "4000" and clamp_tct_ms(120) == "15000",
           f"{clamp_tct_ms(0.2)}/{clamp_tct_ms(120)}")
 
-    # ── Face A: image branch constants + deps gate (§9.7 — imports only, NO model load) ─
     check("image: MID_LABEL maps the known mids (e2e.py:25)",
           MID_LABEL["/m/015qff"] == "traffic light" and MID_LABEL["/m/01lynh"] == "fire hydrant")
     check("image: COCO_YOLO covers the detectable set (e2e.py:184)",
@@ -2323,7 +2274,6 @@ def selftest():
     check("image: deps gate answers without loading any model",
           isinstance(image_deps_available(), bool), str(image_deps_available()))
 
-    # ── Face A: link4m check-captcha request shape (§15.2 — S1 first; no network) ─────
     check("link4m: hosts ordered S1 then link4m.com (e2e.py:15-16)",
           ["https://s1.link4m.app", "https://link4m.com"] ==
           ["https://" + h for h in ("s1.link4m.app", "link4m.com")])
@@ -2331,7 +2281,6 @@ def selftest():
           sorted({"g-recaptcha-response", "alias", "code"}) ==
           sorted(["g-recaptcha-response", "alias", "code"]))
 
-    # ── Face B: /transcribe contract over LOOPBACK with the transcriber stubbed ───────
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), TranscribeHandler)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -2367,7 +2316,6 @@ def selftest():
         _transcriber = transcribe_mp3
         httpd.shutdown()
 
-    # ── Shim modes (§13): offline checks — no model load, no network ──────────────────
     check("shim: _decode_b64_arg argv round-trip",
           _decode_b64_arg(base64.b64encode(b"\xff\xd8abc").decode()) == b"\xff\xd8abc")
     check("shim: _decode_b64_arg absent → None", _decode_b64_arg(None) is None)
@@ -2395,7 +2343,6 @@ def selftest():
     except Exception as exc:
         check("shim: classify deps-missing runs", False, str(exc))
 
-    # ── info-only: heavy deps importable? (models are NOT loaded/downloaded) ──────────
     try:
         import faster_whisper  # noqa: F401
         check("info: faster-whisper importable (model not loaded)", True)

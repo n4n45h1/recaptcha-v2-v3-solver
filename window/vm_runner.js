@@ -56,7 +56,6 @@ const CHAIN_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (
 
 const diag = (...a) => console.error('[vm_runner]', ...a);
 
-// ── profile load + validate-before-anything (§11.1, browser.rs:300-404 discipline) ─────
 function loadProfile(profileId, folder) {
   const p = path.join(folder, 'profiles', `${profileId}.json`);
   let prof;
@@ -80,7 +79,6 @@ function loadProfile(profileId, folder) {
   return prof;
 }
 
-// ── the lenient base64 pair (§12.2) ────────────────────────────────────────────────────
 function lenientAtob(s) {
   return Buffer.from(String(s), 'base64').toString('binary');   // byte-exact latin-1 string
 }
@@ -88,7 +86,6 @@ function btoaBin(s) {
   return Buffer.from(String(s), 'binary').toString('base64');
 }
 
-// ── the §12.2 sandbox ──────────────────────────────────────────────────────────────────
 function buildSandbox(clock) {
   const t0 = clock.originMs;
   const sandbox = {};
@@ -117,7 +114,6 @@ function buildSandbox(clock) {
   return sandbox;
 }
 
-// ── VM boot + feed + drive (§12.3-6) ───────────────────────────────────────────────────
 async function runVm(folder, vmName, clock) {
   const vmDir = path.join(folder, 'assets', 'vm', vmName);
   const vmJs = fs.readFileSync(path.join(vmDir, 'vm.js'), 'utf8');     // UNMODIFIED source
@@ -223,7 +219,6 @@ async function runVm(folder, vmName, clock) {
   return { bgdata, errors, notes, prefix, booted: true };
 }
 
-// ── the emit assembler (§13.1) ─────────────────────────────────────────────────────────
 async function emit(opts = {}) {
   const t0 = Date.now();
   const folder = __dirname;

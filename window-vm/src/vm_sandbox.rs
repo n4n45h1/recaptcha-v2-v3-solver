@@ -146,7 +146,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
     // never a process kill (loop_iteration_limit defaults to u64::MAX = unbounded).
     realm.ctx.runtime_limits_mut().set_loop_iteration_limit(200_000_000);
 
-    // ── 1. the sandbox shim (extends §12.2's boot surface for a FULL widget bundle) ─────
     // Registers __sandboxGaps/__gap (gap recording), console, crypto.getRandomValues and
     // the browser-locale surfaces a Closure bundle reads. Anything else the bundle needs
     // is auto-stubbed by the retry loop below — every stub is recorded, never silent.
@@ -182,7 +181,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
             .map_err(|e| anyhow::anyhow!("register __crypto_get_random_values: {e}"))?;
     }
 
-    // ── 2. the widget bundle — eval with a missing-global fixup loop ────────────────────
     let (js_text, release_label) = match release_js {
         Some(p) => {
             let t = std::fs::read_to_string(p)
@@ -288,7 +286,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
         return Ok(finish_unrunnable(out));
     }
 
-    // ── 3. the recipe — eval the verbatim sb.html script + probe the internals ─────────
     engine::eval_script(&mut realm.ctx, "sandbox_recipe.js (sb.html verbatim)", SANDBOX_RECIPE_JS)
         .map_err(|e| anyhow::anyhow!("sandbox recipe: {e}"))?;
 
@@ -315,7 +312,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
         ));
     }
 
-    // ── 4. run the VM ───────────────────────────────────────────────────────────────────
     // The driver mirrors sb.html's own flow (getVMData/runVM/aaa), with the live/embedded
     // ladder recorded in __rcState. Embedded mode = the sandbox's own offline behavior.
     let ainput_json = ainput.map(|v| v.to_string());
@@ -374,7 +370,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
         Err(e) => eprintln!("[sandbox-trace] delivery sample eval failed: {e}"),
     }
 
-    // ── 5. payload() — the widget's own protobuf encoding of VMResult into B ────────────
     // The eval is wrapped: a payload() exception used to be swallowed by `.ok()` (silent
     // 0 slots) — now it records the message + stack into __rcState.notes (read back below)
     // so the degrade is NAMED, never silent.
@@ -402,7 +397,6 @@ fn run_inner(ainput: Option<&Value>, release_js: Option<&std::path::Path>) -> Re
     out.payload = payload_res;
     out.payload_slots = out.payload.as_array().map(|a| a.len()).unwrap_or(0);
 
-    // ── 6. read everything back through one JSON bridge ─────────────────────────────────
     let readback = r#"
         JSON.stringify({
             vmResult: (typeof VMResult !== 'undefined') ? VMResult : null,
@@ -590,7 +584,6 @@ fn js_quote(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
 }
 
-// ── the shim (JS, evaluated after engine::boot's §12.2 surface) ─────────────────────────
 
 const SANDBOX_SHIM_JS: &str = r#"
 // Gap recording — EVERY auto-stubbed global is logged here at boot (by the Rust retry

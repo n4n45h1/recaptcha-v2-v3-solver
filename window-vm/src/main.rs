@@ -375,7 +375,6 @@ fn fail_emit(tag: &str, detail: &str, json_only: bool) -> i32 {
     1
 }
 
-// ── §19 — the vm-sandbox faces (--selftest-vm / --vm-sandbox / --emit) ─────────────────
 
 /// §19 --selftest-vm — the OFFLINE vm-sandbox gate: the sb.html recipe runs on the bundled
 /// recap.js with a SYNTHETIC ainput fixture built from the embedded constants (sb.html's qA/
